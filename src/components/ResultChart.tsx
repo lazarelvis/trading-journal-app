@@ -5,6 +5,7 @@ const resultColors: Record<TradeResult, string> = {
   Loss: "#b34236",
   Breakeven: "#9a6b13",
   Pending: "#6f746c",
+  Canceled: "#4f5f8f",
 };
 
 interface ChartBucket {
@@ -13,6 +14,7 @@ interface ChartBucket {
   Loss: number;
   Breakeven: number;
   Pending: number;
+  Canceled: number;
 }
 
 export function ResultChart({ trades }: { trades: Trade[] }) {
@@ -24,7 +26,7 @@ export function ResultChart({ trades }: { trades: Trade[] }) {
         existing[trade.result] += 1;
         return items;
       }
-      items.push({ date, Win: 0, Loss: 0, Breakeven: 0, Pending: 0, [trade.result]: 1 });
+      items.push({ date, Win: 0, Loss: 0, Breakeven: 0, Pending: 0, Canceled: 0, [trade.result]: 1 });
       return items;
     }, [])
     .sort((a, b) => a.date.localeCompare(b.date))
@@ -47,7 +49,7 @@ export function ResultChart({ trades }: { trades: Trade[] }) {
   const plotHeight = height - paddingY * 2;
   const maxTotal = Math.max(
     1,
-    ...buckets.map((bucket) => bucket.Win + bucket.Loss + bucket.Breakeven + bucket.Pending),
+    ...buckets.map((bucket) => bucket.Win + bucket.Loss + bucket.Breakeven + bucket.Pending + bucket.Canceled),
   );
   const slot = plotWidth / buckets.length;
   const barWidth = Math.min(34, slot * 0.58);

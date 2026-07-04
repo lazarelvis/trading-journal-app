@@ -10,7 +10,9 @@ import {
   sectionImages,
   zoneDefinitions,
 } from "../data/theory";
+import { fundamentalChoices, getFundamentalChoice } from "../data/fundamentals";
 import type {
+  FundamentalType,
   MarketTrend,
   RuleAnswerMap,
   RuleId,
@@ -40,6 +42,8 @@ function createEmptyTradeValues(): TradeFormValues {
     timeframe: "",
     direction: "Long",
     marketTrend: "Uptrend",
+    fundamentals: "",
+    fundamentalsType: "",
     zoneType: "DBR",
     entryPrice: "",
     stopLoss: "",
@@ -67,6 +71,8 @@ function valuesFromTrade(trade?: Trade): TradeFormValues {
     timeframe: trade.timeframe,
     direction: trade.direction,
     marketTrend: trade.marketTrend,
+    fundamentals: trade.fundamentals ?? "",
+    fundamentalsType: trade.fundamentalsType ?? "",
     zoneType: trade.zoneType,
     entryPrice: trade.entryPrice,
     stopLoss: trade.stopLoss,
@@ -126,6 +132,7 @@ export function TradeForm({ initialTrade, onSave, onCancel }: TradeFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const trendWarning = getTrendWarning(values.direction, values.marketTrend);
   const matchingZone = zoneMatchesDirection(values.zoneType, values.direction);
+  const selectedFundamental = getFundamentalChoice(values.fundamentalsType);
 
   const passedRules = useMemo(
     () => countRulesPassed({ ...values, id: "draft", createdAt: "", updatedAt: "" }),
@@ -145,6 +152,15 @@ export function TradeForm({ initialTrade, onSave, onCancel }: TradeFormProps) {
         ...current.rules,
         [ruleId]: answer,
       },
+    }));
+    setError("");
+  }
+
+  function updateFundamentals(value: "yes" | "no") {
+    setValues((current) => ({
+      ...current,
+      fundamentals: value,
+      fundamentalsType: value === "yes" ? current.fundamentalsType || fundamentalChoices[0].value : "",
     }));
     setError("");
   }
@@ -188,6 +204,14 @@ export function TradeForm({ initialTrade, onSave, onCancel }: TradeFormProps) {
       return "Complete the required trade detail fields before saving.";
     }
 
+    if (!values.fundamentals) {
+      return "Select Yes or No for Fundamentals before saving.";
+    }
+
+    if (values.fundamentals === "yes" && !values.fundamentalsType) {
+      return "Select a Fundamentals option before saving.";
+    }
+
     if (!values.screenshotDataUrl) {
       return "Attach a trade screenshot before saving.";
     }
@@ -217,8 +241,9 @@ export function TradeForm({ initialTrade, onSave, onCancel }: TradeFormProps) {
         {
           ...values,
           symbol: values.symbol.trim().toUpperCase(),
-          session: values.session.trim(),
-          timeframe: values.timeframe.trim(),
+        session: values.session.trim(),
+        fundamentalsType: values.fundamentals === "yes" ? values.fundamentalsType : "",
+        timeframe: values.timeframe.trim(),
           entryPrice: values.entryPrice.trim(),
           stopLoss: values.stopLoss.trim(),
           takeProfit: values.takeProfit.trim(),
@@ -334,18 +359,6 @@ export function TradeForm({ initialTrade, onSave, onCancel }: TradeFormProps) {
             >
               {tradeDirections.map((direction) => (
                 <option key={direction}>{direction}</option>
-              ))}
-            </select>
-          </label>
-
-          <label className="field">
-            <span>Market trend</span>
-            <select
-              value={values.marketTrend}
-              onChange={(event) => update("marketTrend", event.target.value as MarketTrend)}
-            >
-              {marketTrends.map((trend) => (
-                <option key={trend}>{trend}</option>
               ))}
             </select>
           </label>
@@ -469,6 +482,20 @@ export function TradeForm({ initialTrade, onSave, onCancel }: TradeFormProps) {
           </div>
         </div>
 
+        <div className="direction-selector">
+          <label className="field">
+            <span>Market direction</span>
+            <select
+              value={values.marketTrend}
+              onChange={(event) => update("marketTrend", event.target.value as MarketTrend)}
+            >
+              {marketTrends.map((trend) => (
+                <option key={trend}>{trend}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+
         <div className={`alert ${trendWarning.tone}`}>
           <AlertTriangle aria-hidden="true" size={20} />
           <span>{trendWarning.text}</span>
@@ -480,6 +507,65 @@ export function TradeForm({ initialTrade, onSave, onCancel }: TradeFormProps) {
       <section className="form-section">
         <div className="section-heading">
           <span>4</span>
+          <div>
+            <h2>Fundamentals</h2>
+            <p>Mark whether the fundamentals support this trade idea.</p>
+          </div>
+        </div>
+
+        <div className="fundamentals-panel">
+          <div>
+            <h3>Do fundamentals support this trade?</h3>
+            <p>This is saved with the trade and shown in the Trade Journal table.</p>
+          </div>
+
+          <div className="segmented fundamentals-control" role="group" aria-label="Fundamentals answer">
+            <button
+              className={values.fundamentals === "yes" ? "selected yes" : ""}
+              type="button"
+              onClick={() => updateFundamentals("yes")}
+            >
+              Yes
+            </button>
+            <button
+              className={values.fundamentals === "no" ? "selected no" : ""}
+              type="button"
+              onClick={() => updateFundamentals("no")}
+            >
+              No
+            </button>
+          </div>
+        </div>
+
+        {values.fundamentals === "yes" && (
+          <div className="fundamentals-detail-panel">
+            <div className="fundamentals-select-wrap">
+              <label className="field">
+                <span>Fundamentals option</span>
+                <select
+                  value={values.fundamentalsType}
+                  onChange={(event) => update("fundamentalsType", event.target.value as FundamentalType)}
+                >
+                  {fundamentalChoices.map((choice) => (
+                    <option key={choice.value}>{choice.value}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            {selectedFundamental && (
+              <figure className="fundamentals-image">
+                <img src={selectedFundamental.imageSrc} alt={selectedFundamental.imageAlt} />
+                <figcaption>{selectedFundamental.value}</figcaption>
+              </figure>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="form-section">
+        <div className="section-heading">
+          <span>5</span>
           <div>
             <h2>Market Timing</h2>
             <p>{marketTimingTheory.theory}</p>
@@ -498,7 +584,7 @@ export function TradeForm({ initialTrade, onSave, onCancel }: TradeFormProps) {
 
       <section className="form-section">
         <div className="section-heading">
-          <span>5</span>
+          <span>6</span>
           <div>
             <h2>Screenshot</h2>
             <p>Attach the chart image used for this validation. It is compressed before saving locally.</p>

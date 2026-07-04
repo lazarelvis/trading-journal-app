@@ -7,10 +7,13 @@ export type TradeDirection = (typeof tradeDirections)[number];
 export const marketTrends = ["Uptrend", "Downtrend", "Sideways"] as const;
 export type MarketTrend = (typeof marketTrends)[number];
 
-export const tradeResults = ["Win", "Loss", "Breakeven", "Pending"] as const;
+export const tradeResults = ["Win", "Loss", "Breakeven", "Pending", "Canceled"] as const;
 export type TradeResult = (typeof tradeResults)[number];
 
 export const tradeMoveTypes = ["Impulse", "Correction"] as const;
+
+export const fundamentalTypes = ["COT Commercials", "Stock Valuation", "Future Forex Valuation"] as const;
+export type FundamentalType = (typeof fundamentalTypes)[number];
 
 export type YesNo = "yes" | "no";
 
@@ -52,6 +55,8 @@ export interface Trade {
   timeframe: string;
   direction: TradeDirection;
   marketTrend: MarketTrend;
+  fundamentals: YesNo | "";
+  fundamentalsType: FundamentalType | "";
   zoneType: ZoneType;
   entryPrice: string;
   stopLoss: string;

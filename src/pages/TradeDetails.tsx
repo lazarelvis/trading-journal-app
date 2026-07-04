@@ -79,6 +79,16 @@ export function TradeDetails({ trade, navigate, onDelete }: TradeDetailsProps) {
               <dd>{currentTrade.marketTrend}</dd>
             </div>
             <div>
+              <dt>Fundamentals</dt>
+              <dd>
+                {currentTrade.fundamentals === "yes" && currentTrade.fundamentalsType
+                  ? `YES - ${currentTrade.fundamentalsType}`
+                  : currentTrade.fundamentals
+                    ? currentTrade.fundamentals.toUpperCase()
+                    : "Unset"}
+              </dd>
+            </div>
+            <div>
               <dt>Entry</dt>
               <dd>{currentTrade.entryPrice}</dd>
             </div>

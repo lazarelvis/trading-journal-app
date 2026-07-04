@@ -28,6 +28,7 @@ export function TradeTable({ trades, onOpen, onEdit, onDelete }: TradeTableProps
             <th>Date</th>
             <th>Symbol</th>
             <th>Direction</th>
+            <th>Fundamentals</th>
             <th>Zone type</th>
             <th>Result</th>
             <th>Rules passed</th>
@@ -43,6 +44,19 @@ export function TradeTable({ trades, onOpen, onEdit, onDelete }: TradeTableProps
                 <strong>{trade.symbol}</strong>
               </td>
               <td>{trade.direction}</td>
+              <td>
+                <span
+                  className={`answer-pill ${
+                    trade.fundamentals === "yes" ? "yes" : trade.fundamentals === "no" ? "no" : ""
+                  }`}
+                >
+                  {trade.fundamentals === "yes" && trade.fundamentalsType
+                    ? `YES - ${trade.fundamentalsType}`
+                    : trade.fundamentals
+                      ? trade.fundamentals.toUpperCase()
+                      : "Unset"}
+                </span>
+              </td>
               <td>{trade.zoneType}</td>
               <td>
                 <span className={`result-pill ${resultClass(trade.result)}`}>{trade.result}</span>

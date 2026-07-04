@@ -1,5 +1,5 @@
 import { createEmptyRuleAnswers, ruleDefinitions } from "../data/theory";
-import { tradeMoveTypes, type Trade } from "../types";
+import { fundamentalTypes, tradeMoveTypes, type Trade } from "../types";
 
 const TRADES_API_URL = "/api/trades";
 const LEGACY_STORAGE_KEY = "trade-journal-strategy-validator:v1";
@@ -21,6 +21,13 @@ function normalizeTrade(raw: Partial<Trade>): Trade | null {
   const session = tradeMoveTypes.includes(raw.session as (typeof tradeMoveTypes)[number])
     ? raw.session ?? "Impulse"
     : "Impulse";
+  const fundamentals =
+    raw.fundamentals === "yes" || raw.fundamentals === "no" ? raw.fundamentals : "";
+  const fundamentalsType =
+    raw.fundamentals === "yes" &&
+    fundamentalTypes.includes(raw.fundamentalsType as (typeof fundamentalTypes)[number])
+      ? raw.fundamentalsType ?? ""
+      : "";
 
   return {
     id: raw.id,
@@ -30,6 +37,8 @@ function normalizeTrade(raw: Partial<Trade>): Trade | null {
     timeframe: raw.timeframe ?? "",
     direction: raw.direction ?? "Long",
     marketTrend: raw.marketTrend ?? "Uptrend",
+    fundamentals,
+    fundamentalsType,
     zoneType: raw.zoneType ?? "DBR",
     entryPrice: raw.entryPrice ?? "",
     stopLoss: raw.stopLoss ?? "",
