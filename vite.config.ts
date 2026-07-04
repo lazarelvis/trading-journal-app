@@ -126,4 +126,12 @@ function tradeJsonFileApi() {
 
 export default defineConfig({
   plugins: [tradeJsonFileApi(), react()],
+  preview: {
+    host: '127.0.0.1',
+    port: 4173,
+    allowedHosts: [
+      'trade.lazarelvis.ro',
+      'www.trade.lazarelvis.ro',
+    ],
+  },
 });
